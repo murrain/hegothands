@@ -1,277 +1,1004 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  
-  <!-- Neutral, share-safe fallback metadata (bots/social don't run JS) -->
-  <title>Cooking Recipes & Kitchen Tips</title>
-  <meta name="description" content="Simple recipes, quick kitchen hacks, and everyday cooking inspiration." />
-  <link rel="icon" href="/favicon.svg" />
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <!-- Optional: rotate the cover title/description on real browsers (client-side only) -->
-  <script>
-    (function(){
-      const covers=[
-        {title:"Cooking Recipes & Kitchen Tips",desc:"Simple recipes, quick kitchen hacks, and everyday cooking inspiration."},
-        {title:"Budget Travel Blog",desc:"Affordable adventures, hidden gems, and smart travel hacks."},
-        {title:"DIY Home Hacks",desc:"Creative solutions, everyday fixes, and smart DIY projects."},
-        {title:"Fitness & Wellness Journal",desc:"Quick workouts, stress relief tips, and healthy living ideas."}
-      ];
-      try{
-        const cover=covers[Math.floor(Math.random()*covers.length)];
-        document.title=cover.title;
-        const m=document.querySelector('meta[name="description"]');
-        if(m) m.setAttribute('content',cover.desc);
-      }catch(e){}
-    })();
-  </script>
+        <!-- Neutral, share-safe fallback metadata (bots/social don't run JS) -->
+        <title>Cooking Recipes & Kitchen Tips</title>
+        <meta
+            name="description"
+            content="Simple recipes, quick kitchen hacks, and everyday cooking inspiration."
+        />
+        <link rel="icon" href="/favicon.svg" />
 
-  <!-- Warm up Google for faster Quick Exit redirect -->
-  <link rel="preconnect" href="https://www.google.com" crossorigin>
-  <link rel="dns-prefetch" href="//www.google.com">
-  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="//www.gstatic.com">
+        <!-- Optional: rotate the cover title/description on real browsers (client-side only) -->
+        <script>
+            (function () {
+                const covers = [
+                    {
+                        title: "Cooking Recipes & Kitchen Tips",
+                        desc: "Simple recipes, quick kitchen hacks, and everyday cooking inspiration.",
+                    },
+                    {
+                        title: "Budget Travel Blog",
+                        desc: "Affordable adventures, hidden gems, and smart travel hacks.",
+                    },
+                    {
+                        title: "DIY Home Hacks",
+                        desc: "Creative solutions, everyday fixes, and smart DIY projects.",
+                    },
+                    {
+                        title: "Fitness & Wellness Journal",
+                        desc: "Quick workouts, stress relief tips, and healthy living ideas.",
+                    },
+                ];
+                try {
+                    const cover =
+                        covers[Math.floor(Math.random() * covers.length)];
+                    document.title = cover.title;
+                    const m = document.querySelector(
+                        'meta[name="description"]',
+                    );
+                    if (m) m.setAttribute("content", cover.desc);
+                } catch (e) {}
+            })();
+        </script>
 
-  <style>
-    :root{
-      --bg:#f7f8fb;
-      --surface:#ffffff;
-      --surface-2:#f1f4f9;
-      --ink:#0e1320;
-      --muted:#5b6574;
-      --brand:#9e3a85;  /* plum */
-      --brand-2:#22b8c7;/* teal */
-      --stroke:#e6e8ee;
-      --shadow:0 12px 30px rgba(26,32,44,.08);
-      --radius:20px;
-      --danger:#ef4444;
-      --warn-bg:#fff7d6;
-      --warn-fg:#6a5a00;
-    }
+        <!-- Warm up Google for faster Quick Exit redirect -->
+        <link rel="preconnect" href="https://www.google.com" crossorigin />
+        <link rel="dns-prefetch" href="//www.google.com" />
+        <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+        <link rel="dns-prefetch" href="//www.gstatic.com" />
 
-    @media (prefers-color-scheme: dark){
-      :root{
-        --bg:#0e1116; --surface:#0f141c; --surface-2:#0b0f15; --ink:#eef2f9; --muted:#98a2b3;
-        --stroke:#1d2430; --shadow:0 12px 30px rgba(0,0,0,.35);
-        --warn-bg:#362d00; --warn-fg:#ffe58a;
-      }
-    }
+        <!-- Prefetch critical Google resources for instant load -->
+        <link rel="prefetch" href="https://www.google.com/" as="document" />
+        <link rel="preconnect" href="https://www.google.com" crossorigin />
+        <link rel="preconnect" href="https://ssl.gstatic.com" crossorigin />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="dns-prefetch" href="//ssl.gstatic.com" />
+        <link rel="dns-prefetch" href="//fonts.gstatic.com" />
+        <link rel="dns-prefetch" href="//apis.google.com" />
 
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Inter,"Helvetica Neue",Arial,"Noto Sans",sans-serif;text-rendering:optimizeLegibility}
-    a{color:inherit;text-decoration:none}
-    a:focus{outline:2px solid var(--brand);outline-offset:2px;border-radius:10px}
+        <style>
+            :root {
+                --bg: #f7f8fb;
+                --surface: #ffffff;
+                --surface-2: #f1f4f9;
+                --ink: #0e1320;
+                --muted: #5b6574;
+                --brand: #9e3a85; /* plum */
+                --brand-2: #22b8c7; /* teal */
+                --stroke: #e6e8ee;
+                --shadow: 0 12px 30px rgba(26, 32, 44, 0.08);
+                --radius: 20px;
+                --danger: #ef4444;
+                --warn-bg: #fff7d6;
+                --warn-fg: #6a5a00;
+            }
 
-    /* Top hotline strip */
-    .hotline-bar{position:sticky;top:0;z-index:50;background:var(--warn-bg);color:var(--warn-fg);border-bottom:1px solid #ffe8a1;padding:10px 16px;text-align:center;font-weight:800;letter-spacing:.15px}
-    .hotline-bar a{color:inherit;text-decoration:underline}
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #0e1116;
+                    --surface: #0f141c;
+                    --surface-2: #0b0f15;
+                    --ink: #eef2f9;
+                    --muted: #98a2b3;
+                    --stroke: #1d2430;
+                    --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+                    --warn-bg: #362d00;
+                    --warn-fg: #ffe58a;
+                }
+            }
 
-    /* Header */
-    header{position:sticky;top:44px;z-index:40;background:var(--surface);border-bottom:1px solid var(--stroke)}
-    .nav{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.2px;font-size:20px;color:var(--brand)}
-    .nav-right{display:flex;gap:12px;align-items:center}
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                height: 100%;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    Segoe UI,
+                    Roboto,
+                    Inter,
+                    "Helvetica Neue",
+                    Arial,
+                    "Noto Sans",
+                    sans-serif;
+                text-rendering: optimizeLegibility;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            a:focus {
+                outline: 2px solid var(--brand);
+                outline-offset: 2px;
+                border-radius: 10px;
+            }
 
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--stroke);background:var(--surface);font-weight:800;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
-    .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
-    .btn.-primary{background:linear-gradient(90deg,var(--brand),var(--brand-2));border-color:transparent;color:#fff}
-    .btn.-ghost{background:var(--surface)}
+            /* Top hotline strip */
+            .hotline-bar {
+                position: sticky;
+                top: 0;
+                z-index: 50;
+                background: var(--warn-bg);
+                color: var(--warn-fg);
+                border-bottom: 1px solid #ffe8a1;
+                padding: 10px 16px;
+                text-align: center;
+                font-weight: 800;
+                letter-spacing: 0.15px;
+            }
+            .hotline-bar a {
+                color: inherit;
+                text-decoration: underline;
+            }
 
-    .exit{position:fixed;right:12px;top:12px;z-index:100}
-    .exit .btn{background:var(--danger);border-color:transparent;color:#fff}
+            /* Header */
+            header {
+                position: sticky;
+                top: 44px;
+                z-index: 40;
+                background: var(--surface);
+                border-bottom: 1px solid var(--stroke);
+            }
+            .nav {
+                max-width: 1160px;
+                margin: 0 auto;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 14px 20px;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: 900;
+                letter-spacing: 0.2px;
+                font-size: 20px;
+                color: var(--brand);
+            }
+            .nav-right {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+            }
 
-    /* Hero */
-    .hero{background:linear-gradient(145deg,rgba(158,58,133,.10),rgba(34,184,199,.10));border-bottom:1px solid var(--stroke)}
-    .hero-wrap{max-width:1160px;margin:0 auto;padding:64px 20px;display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:center}
-    .title{font-size:clamp(30px,4.6vw,52px);line-height:1.08;margin:0 0 12px;letter-spacing:-.02em}
-    .lead{color:var(--muted);margin:0 0 18px;font-size:18px}
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 10px 16px;
+                border-radius: 999px;
+                border: 1px solid var(--stroke);
+                background: var(--surface);
+                font-weight: 800;
+                transition:
+                    transform 0.12s ease,
+                    box-shadow 0.12s ease,
+                    background 0.12s ease;
+            }
+            .btn:hover {
+                transform: translateY(-1px);
+                box-shadow: var(--shadow);
+            }
+            .btn.-primary {
+                background: linear-gradient(
+                    90deg,
+                    var(--brand),
+                    var(--brand-2)
+                );
+                border-color: transparent;
+                color: #fff;
+            }
+            .btn.-ghost {
+                background: var(--surface);
+            }
 
-    .contacts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
-    .contact{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--stroke);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
-    .contact strong{font-size:18px}
-    .contact small{color:var(--muted)}
+            .exit {
+                position: fixed;
+                right: 12px;
+                top: 12px;
+                z-index: 100;
+            }
+            .exit .btn {
+                background: var(--danger);
+                border-color: transparent;
+                color: #fff;
+            }
 
-    /* Resource grid */
-    main{max-width:1160px;margin:40px auto;padding:0 20px;display:grid;gap:30px}
-    .grid{display:grid;gap:18px;grid-template-columns:repeat(12,1fr)}
-    .card{grid-column:span 6;background:var(--surface);border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
-    .card h3{margin:0 0 8px;font-size:22px}
-    .card p{margin:0 0 10px;color:var(--ink)}
-    .card ul{margin:8px 0 0;padding:0;display:grid;gap:8px}
-    .card li{list-style:none;border:1px solid var(--stroke);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+            /* Hero */
+            .hero {
+                background: linear-gradient(
+                    145deg,
+                    rgba(158, 58, 133, 0.1),
+                    rgba(34, 184, 199, 0.1)
+                );
+                border-bottom: 1px solid var(--stroke);
+            }
+            .hero-wrap {
+                max-width: 1160px;
+                margin: 0 auto;
+                padding: 64px 20px;
+                display: grid;
+                grid-template-columns: 1.25fr 0.75fr;
+                gap: 30px;
+                align-items: center;
+            }
+            .title {
+                font-size: clamp(30px, 4.6vw, 52px);
+                line-height: 1.08;
+                margin: 0 0 12px;
+                letter-spacing: -0.02em;
+            }
+            .lead {
+                color: var(--muted);
+                margin: 0 0 18px;
+                font-size: 18px;
+            }
 
-    .slim-card{grid-column:span 12;background:linear-gradient(120deg, rgba(158,58,133,.10), rgba(34,184,199,.10));border-color:#e3d9e6}
+            .contacts {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+                margin-top: 18px;
+            }
+            .contact {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                padding: 16px;
+                border: 1px solid var(--stroke);
+                border-radius: 16px;
+                background: var(--surface);
+                box-shadow: var(--shadow);
+            }
+            .contact strong {
+                font-size: 18px;
+            }
+            .contact small {
+                color: var(--muted);
+            }
 
-    /* Footer CTA (Hotline-like) */
-    footer{margin-top:32px;border-top:1px solid var(--stroke);background:#0f1116;color:#e9eef6}
-    .foot-wrap{max-width:1160px;margin:0 auto;padding:28px 20px;display:grid;gap:20px}
-    .footer-cta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-    .footer-cta a{display:flex;flex-direction:column;gap:4px;background:#151923;border:1px solid #232a35;border-radius:14px;padding:14px;text-decoration:none;color:#fff}
-    .footer-cta a b{font-size:18px}
-    .foot-note{font-size:13px;color:#9aa3af}
+            /* Resource grid */
+            main {
+                max-width: 1160px;
+                margin: 40px auto;
+                padding: 0 20px;
+                display: grid;
+                gap: 30px;
+            }
+            .grid {
+                display: grid;
+                gap: 18px;
+                grid-template-columns: repeat(12, 1fr);
+            }
+            .card {
+                grid-column: span 6;
+                background: var(--surface);
+                border: 1px solid var(--stroke);
+                border-radius: var(--radius);
+                box-shadow: var(--shadow);
+                padding: 22px;
+            }
+            .card h3 {
+                margin: 0 0 8px;
+                font-size: 22px;
+            }
+            .card p {
+                margin: 0 0 10px;
+                color: var(--ink);
+            }
+            .card ul {
+                margin: 8px 0 0;
+                padding: 0;
+                display: grid;
+                gap: 8px;
+            }
+            .card li {
+                list-style: none;
+                border: 1px solid var(--stroke);
+                border-radius: 12px;
+                padding: 12px 14px;
+                background: var(--surface-2);
+            }
 
-    /* Responsive */
-    @media (max-width:980px){
-      header{top:44px}
-      .hero-wrap{grid-template-columns:1fr}
-      .contacts{grid-template-columns:1fr}
-      .grid{grid-template-columns:1fr}
-      .card{grid-column:span 1}
-      .footer-cta{grid-template-columns:1fr}
-    }
+            .slim-card {
+                grid-column: span 12;
+                background: linear-gradient(
+                    120deg,
+                    rgba(158, 58, 133, 0.1),
+                    rgba(34, 184, 199, 0.1)
+                );
+                border-color: #e3d9e6;
+            }
 
-    /* Reduced motion */
-    @media (prefers-reduced-motion: reduce){
-      .btn{transition:none}
-    }
+            /* Footer CTA (Hotline-like) */
+            footer {
+                margin-top: 32px;
+                border-top: 1px solid var(--stroke);
+                background: #0f1116;
+                color: #e9eef6;
+            }
+            .foot-wrap {
+                max-width: 1160px;
+                margin: 0 auto;
+                padding: 28px 20px;
+                display: grid;
+                gap: 20px;
+            }
+            .footer-cta {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+            .footer-cta a {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                background: #151923;
+                border: 1px solid #232a35;
+                border-radius: 14px;
+                padding: 14px;
+                text-decoration: none;
+                color: #fff;
+            }
+            .footer-cta a b {
+                font-size: 18px;
+            }
+            .foot-note {
+                font-size: 13px;
+                color: #9aa3af;
+            }
 
-    /* Decoy search splash */
-    .google-splash{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100vh;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;padding-top:15vh}
-    .google-splash h1{font-size:92px;font-weight:500;letter-spacing:-3px;margin:0;line-height:1}
-    .google-splash h1 span:nth-child(1){color:#4285f4}
-    .google-splash h1 span:nth-child(2){color:#ea4335}
-    .google-splash h1 span:nth-child(3){color:#fbbc05}
-    .google-splash h1 span:nth-child(4){color:#4285f4}
-    .google-splash h1 span:nth-child(5){color:#34a853}
-    .google-splash h1 span:nth-child(6){color:#ea4335}
-    .google-splash .search{margin-top:28px;width:90%;max-width:560px;display:flex;align-items:center;border:1px solid #dfe1e5;border-radius:24px;padding:6px 14px;box-shadow:0 1px 6px rgba(32,33,36,.28)}
-    .google-splash input{flex:1;border:none;font-size:18px;line-height:24px;padding:8px 4px;outline:none}
-  </style>
+            /* Responsive */
+            @media (max-width: 980px) {
+                header {
+                    top: 44px;
+                }
+                .hero-wrap {
+                    grid-template-columns: 1fr;
+                }
+                .contacts {
+                    grid-template-columns: 1fr;
+                }
+                .grid {
+                    grid-template-columns: 1fr;
+                }
+                .card {
+                    grid-column: span 1;
+                }
+                .footer-cta {
+                    grid-template-columns: 1fr;
+                }
+            }
 
-  <script>
-    // Quick Exit: pre-rendered decoy + paint first + replace (no back trail)
-    function triggerQuickExit(){
-      try {
-        document.documentElement.style.background = '#fff';
-        document.body.style.background = '#fff';
-        document.body.style.overflow = 'hidden';
-        var app = document.getElementById('mainApp');
-        var decoy = document.getElementById('decoy');
-        if(app) app.hidden = true;
-        if(decoy){ decoy.hidden = false; decoy.setAttribute('aria-hidden','false'); }
-      } catch(_) {}
-      try { window.stop(); } catch(_) {}
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        window.location.replace('https://www.google.com');
-      }));
-    }
+            /* Reduced motion */
+            @media (prefers-reduced-motion: reduce) {
+                .btn {
+                    transition: none;
+                }
+            }
 
-    // ESC handler
-    document.addEventListener('keydown',(e)=>{
-      if(e.key==='Escape'){
-        e.preventDefault();
-        triggerQuickExit();
-      }
-    });
-  </script>
-</head>
-<body>
-  <!-- EVERYTHING is wrapped in #mainApp so it all hides instantly on Quick Exit -->
-  <div id="mainApp">
-    <!-- Sticky Hotline-style top bar -->
-    <div class="hotline-bar" role="region" aria-label="Hotline">
-      Need help now? Call <a href="tel:1-800-799-7233">1‑800‑799‑SAFE (7233)</a> ·
-      <a href="https://www.thehotline.org/" target="_blank" rel="noopener">Chat live now</a> ·
-      Text <strong>START</strong> to <a href="sms:88788?&body=START">88788</a>
-    </div>
+            /* =============================
+       Vector Decoy - OPTIMIZED FOR INSTANT PAINT
+       ============================= */
+            #decoy {
+                /* Pre-composite on GPU for instant show/hide */
+                transform: translateZ(0);
+                backface-visibility: hidden;
+                perspective: 1000px;
+            }
+            #decoyShell {
+                position: fixed;
+                inset: 0;
+                background: #fff;
+                color: #202124;
+                font-family: Arial, Helvetica, sans-serif;
+                display: flex;
+                flex-direction: column;
+                contain: layout style paint;
+                will-change: transform;
+                transform: translateZ(0);
+                /* Force hardware acceleration for instant visibility toggle */
+                -webkit-transform: translateZ(0);
+                -webkit-backface-visibility: hidden;
+            }
+            #decoyTop {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 18px;
+                padding: 10px 16px;
+            }
+            #decoyTop a {
+                color: #1a73e8;
+                text-decoration: none;
+                font-size: 14px;
+            }
+            #decoyTop .apps {
+                width: 16px;
+                height: 16px;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 2px;
+            }
+            #decoyTop .apps i {
+                width: 4px;
+                height: 4px;
+                background: #5f6368;
+                border-radius: 50%;
+            }
+            #decoyTop .avatar {
+                width: 28px;
+                height: 28px;
+                background: #dadce0;
+                border-radius: 50%;
+            }
 
-    <!-- Quick Exit button -->
-    <div class="exit"><a class="btn" href="#" onclick="triggerQuickExit();return false;" aria-label="Quick Exit">✕ Quick Exit</a></div>
+            #decoyCenter {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                padding-top: 13vh;
+            }
+            /* Wordmark drawn with SVG (vector, crisp on any DPI) */
+            .wordmark {
+                width: min(560px, 80vw);
+                height: auto;
+                /* Optimize SVG rendering for speed over quality */
+                shape-rendering: optimizeSpeed;
+                text-rendering: optimizeSpeed;
+            }
 
-    <header>
-      <div class="nav">
-        <div class="brand" aria-label="HeGotHands">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 12c0-3 2-5 6-5s6 2 6 5-2 5-6 7c-4-2-6-4-6-7Z" stroke="var(--brand)" stroke-width="1.5"/><path d="M9.5 11.5h5M9.5 13.5h5" stroke="var(--brand-2)" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <span>HeGotHands.org</span>
+            /* Search bar */
+            #decoySearch {
+                display: flex;
+                align-items: center;
+                width: min(600px, 88vw);
+                background: #fff;
+                border: 1px solid #dfe1e5;
+                border-radius: 24px;
+                box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+                padding: 8px 12px;
+                margin-top: 26px;
+            }
+            #decoySearch .icon {
+                width: 20px;
+                height: 20px;
+                margin-right: 8px;
+                opacity: 0.6;
+            }
+            #decoySearch input {
+                flex: 1;
+                border: none;
+                font-size: 18px;
+                line-height: 24px;
+                padding: 6px 8px;
+                outline: none;
+            }
+            #decoySearch .right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            #decoySearch .pill {
+                font-size: 12px;
+                border: 1px solid #dadce0;
+                border-radius: 16px;
+                padding: 4px 8px;
+                color: #5f6368;
+            }
+
+            #decoyFooter {
+                border-top: 1px solid #e4e4e4;
+                background: #f2f2f2;
+                color: #70757a;
+                font-size: 14px;
+            }
+            #decoyFooter .row {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 12px 18px;
+                flex-wrap: wrap;
+            }
+            #decoyFooter a {
+                color: inherit;
+                text-decoration: none;
+            }
+        </style>
+
+        <script>
+            // Quick Exit: INSTANT visual transition + immediate redirect
+            function triggerQuickExit() {
+                // PHASE 1: INSTANT SYNCHRONOUS VISUAL CHANGE
+                try {
+                    var html = document.documentElement;
+                    var body = document.body;
+                    var app = document.getElementById("mainApp");
+                    var decoy = document.getElementById("decoy");
+
+                    // Critical: Set white background FIRST (synchronous, instant paint)
+                    html.style.cssText = "background:#fff !important";
+                    body.style.cssText =
+                        "background:#fff !important;overflow:hidden !important;margin:0 !important";
+
+                    // Hide main app and show decoy (synchronous DOM manipulation)
+                    if (app)
+                        app.style.cssText =
+                            "display:none !important;visibility:hidden !important";
+                    if (decoy) {
+                        decoy.hidden = false;
+                        decoy.style.cssText =
+                            "display:block !important;visibility:visible !important";
+                        decoy.setAttribute("aria-hidden", "false");
+                    }
+
+                    // Force a synchronous layout/paint by reading offsetHeight
+                    if (decoy) decoy.offsetHeight;
+                } catch (_) {}
+
+                // PHASE 2: STOP ONGOING NETWORK REQUESTS
+                try {
+                    window.stop();
+                } catch (_) {}
+
+                // PHASE 3: CLEAR SENSITIVE DATA FROM MEMORY
+                try {
+                    sessionStorage.clear();
+
+                    var forms = document.getElementsByTagName("form");
+                    for (var i = 0; i < forms.length; i++) {
+                        try {
+                            forms[i].reset();
+                        } catch (_) {}
+                    }
+
+                    var inputs = document.getElementsByTagName("input");
+                    for (var i = 0; i < inputs.length; i++) {
+                        try {
+                            inputs[i].value = "";
+                        } catch (_) {}
+                    }
+
+                    var textareas = document.getElementsByTagName("textarea");
+                    for (var i = 0; i < textareas.length; i++) {
+                        try {
+                            textareas[i].value = "";
+                        } catch (_) {}
+                    }
+                } catch (_) {}
+
+                // PHASE 4: ENSURE DECOY IS PAINTED
+                // Force multiple reflows to guarantee paint happens
+                try {
+                    if (decoy) {
+                        decoy.offsetHeight;
+                        decoy.getBoundingClientRect();
+                    }
+                } catch (_) {}
+
+                // PHASE 5: MAKE DECOY INTERACTIVE & REDIRECT
+                // Small delay to ensure decoy is fully painted before redirect
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        // Focus the search box to make it look like real Google
+                        try {
+                            var decoyInput =
+                                document.getElementById("decoyInput");
+                            if (decoyInput) {
+                                decoyInput.focus();
+                            }
+                        } catch (_) {}
+
+                        // Redirect after decoy is painted and visible
+                        window.location.replace("https://www.google.com");
+                    });
+                });
+            }
+
+            // ESC handler - highest priority, capture phase
+            document.addEventListener(
+                "keydown",
+                function (e) {
+                    if (e.key === "Escape" || e.keyCode === 27) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.stopImmediatePropagation();
+                        triggerQuickExit();
+                    }
+                },
+                true,
+            );
+        </script>
+    </head>
+    <body>
+        <!-- EVERYTHING is wrapped in #mainApp so it all hides instantly on Quick Exit -->
+        <div id="mainApp">
+            <!-- Sticky Hotline-style top bar -->
+            <div class="hotline-bar" role="region" aria-label="Hotline">
+                Need help now? Call
+                <a href="tel:1-800-799-7233">1‑800‑799‑SAFE (7233)</a> ·
+                <a
+                    href="https://www.thehotline.org/"
+                    target="_blank"
+                    rel="noopener"
+                    >Chat live now</a
+                >
+                · Text <strong>START</strong> to
+                <a href="sms:88788?&body=START">88788</a>
+            </div>
+
+            <!-- Quick Exit button -->
+            <div class="exit">
+                <a
+                    class="btn"
+                    href="#"
+                    onclick="
+                        triggerQuickExit();
+                        return false;
+                    "
+                    aria-label="Quick Exit"
+                    >✕ Quick Exit</a
+                >
+            </div>
+
+            <header>
+                <div class="nav">
+                    <div class="brand" aria-label="HeGotHands">
+                        <svg
+                            width="28"
+                            height="28"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden
+                        >
+                            <path
+                                d="M6 12c0-3 2-5 6-5s6 2 6 5-2 5-6 7c-4-2-6-4-6-7Z"
+                                stroke="var(--brand)"
+                                stroke-width="1.5"
+                            />
+                            <path
+                                d="M9.5 11.5h5M9.5 13.5h5"
+                                stroke="var(--brand-2)"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                        <span>HeGotHands.org</span>
+                    </div>
+                    <div class="nav-right">
+                        <a class="btn -ghost" href="#resources">Resources</a>
+                        <a class="btn -primary" href="#help">Get Help</a>
+                    </div>
+                </div>
+            </header>
+
+            <section class="hero" role="region" aria-label="Intro">
+                <div class="hero-wrap">
+                    <div>
+                        <h1 class="title">
+                            “He got hands?” We got
+                            <span
+                                style="
+                                    background: linear-gradient(
+                                        90deg,
+                                        var(--brand),
+                                        var(--brand-2)
+                                    );
+                                    -webkit-background-clip: text;
+                                    background-clip: text;
+                                    color: transparent;
+                                "
+                                >plans</span
+                            >.
+                        </h1>
+                        <p class="lead">
+                            We take safety seriously. A little levity helps some
+                            folks breathe while planning the next safe step.
+                            Your dignity comes first — always.
+                        </p>
+                        <div class="contacts" id="help">
+                            <a
+                                class="contact"
+                                href="tel:1-800-799-7233"
+                                aria-label="Call the National Domestic Violence Hotline"
+                            >
+                                <strong>Call</strong>
+                                <small>1‑800‑799‑SAFE (7233)</small>
+                            </a>
+                            <a
+                                class="contact"
+                                href="https://www.thehotline.org/"
+                                target="_blank"
+                                rel="noopener"
+                                aria-label="Chat with a live advocate"
+                            >
+                                <strong>Chat</strong>
+                                <small>24/7 confidential</small>
+                            </a>
+                            <a
+                                class="contact"
+                                href="sms:88788?&body=START"
+                                aria-label="Text START to 88788"
+                            >
+                                <strong>Text</strong>
+                                <small>“START” to 88788</small>
+                            </a>
+                        </div>
+                        <p
+                            class="lead"
+                            style="margin-top: 8px; color: var(--muted)"
+                        >
+                            If you’re in immediate danger and feel comfortable
+                            involving law enforcement, call 911.
+                        </p>
+                    </div>
+                    <div class="card slim-card" aria-label="Safety & privacy">
+                        <h3>Safety & privacy online</h3>
+                        <p>
+                            We don’t load third‑party trackers. Use Quick Exit
+                            anytime (button or <kbd>Esc</kbd>). After leaving,
+                            clear history where safe. Consider a different
+                            device if you suspect monitoring.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <main>
+                <section id="resources" class="grid" aria-label="Resources">
+                    <div class="card">
+                        <h3>Plan for safety</h3>
+                        <ul>
+                            <li>
+                                Create a code word with friends that means “call
+                                me now.”
+                            </li>
+                            <li>
+                                Keep essentials (ID, meds, cash) ready or
+                                photographed and stored safely.
+                            </li>
+                            <li>
+                                Use a safer device if possible. Consider a
+                                privacy‑focused browser.
+                            </li>
+                            <li>
+                                Trust your read of the room. Your instincts are
+                                data.
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Support for specific communities</h3>
+                        <ul>
+                            <li>
+                                Native survivors:
+                                <a
+                                    href="https://strongheartshelpline.org/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >StrongHearts</a
+                                >
+                                (call/text/chat)
+                            </li>
+                            <li>
+                                Deaf/HoH survivors:
+                                <a
+                                    href="https://www.thedeafhotline.org/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >The Deaf Hotline</a
+                                >
+                            </li>
+                            <li>
+                                Teens & young adults:
+                                <a
+                                    href="https://www.loveisrespect.org/"
+                                    target="_blank"
+                                    rel="noopener"
+                                    >Love is Respect</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Learn the red flags</h3>
+                        <ul>
+                            <li>Isolation (“It’s us vs. everyone”).</li>
+                            <li>
+                                Monitoring devices or accounts without consent.
+                            </li>
+                            <li>Financial control or sabotage.</li>
+                            <li>Threats, intimidation, or forced sex.</li>
+                        </ul>
+                        <p style="color: var(--muted); margin-top: 6px">
+                            Abuse is about power and control — it’s not your
+                            fault.
+                        </p>
+                    </div>
+                </section>
+            </main>
+
+            <footer role="contentinfo">
+                <div class="foot-wrap">
+                    <div class="footer-cta" aria-label="Hotline actions">
+                        <a href="tel:1-800-799-7233"
+                            ><b>Call</b><span>1.800.799.SAFE (7233)</span></a
+                        >
+                        <a
+                            href="https://www.thehotline.org/"
+                            target="_blank"
+                            rel="noopener"
+                            ><b>Chat</b><span>Live now — 24/7</span></a
+                        >
+                        <a href="sms:88788?&body=START"
+                            ><b>Text</b><span>“START” to 88788</span></a
+                        >
+                    </div>
+                    <p class="foot-note">
+                        Visit our privacy info page. Msg &amp; data rates may
+                        apply. Text STOP to opt out.
+                    </p>
+                    <p class="foot-note">
+                        HeGotHands.org is an independent resource hub. We link
+                        to national helplines and local providers. We do not
+                        store personal data or offer legal advice.
+                    </p>
+                </div>
+            </footer>
         </div>
-        <div class="nav-right">
-          <a class="btn -ghost" href="#resources">Resources</a>
-          <a class="btn -primary" href="#help">Get Help</a>
-        </div>
-      </div>
-    </header>
 
-    <section class="hero" role="region" aria-label="Intro">
-      <div class="hero-wrap">
-        <div>
-          <h1 class="title">“He got hands?” We got <span style="background:linear-gradient(90deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent">plans</span>.</h1>
-          <p class="lead">We take safety seriously. A little levity helps some folks breathe while planning the next safe step. Your dignity comes first — always.</p>
-          <div class="contacts" id="help">
-            <a class="contact" href="tel:1-800-799-7233" aria-label="Call the National Domestic Violence Hotline">
-              <strong>Call</strong>
-              <small>1‑800‑799‑SAFE (7233)</small>
-            </a>
-            <a class="contact" href="https://www.thehotline.org/" target="_blank" rel="noopener" aria-label="Chat with a live advocate">
-              <strong>Chat</strong>
-              <small>24/7 confidential</small>
-            </a>
-            <a class="contact" href="sms:88788?&body=START" aria-label="Text START to 88788">
-              <strong>Text</strong>
-              <small>“START” to 88788</small>
-            </a>
-          </div>
-          <p class="lead" style="margin-top:8px;color:var(--muted)">If you’re in immediate danger and feel comfortable involving law enforcement, call 911.</p>
-        </div>
-        <div class="card slim-card" aria-label="Safety & privacy">
-          <h3>Safety & privacy online</h3>
-          <p>We don’t load third‑party trackers. Use Quick Exit anytime (button or <kbd>Esc</kbd>). After leaving, clear history where safe. Consider a different device if you suspect monitoring.</p>
-        </div>
-      </div>
-    </section>
+        <!-- PRE-RENDERED DECOY (optimized for instant paint) -->
+        <div
+            id="decoy"
+            hidden
+            aria-hidden="true"
+            style="will-change: contents; contain: layout style paint"
+        >
+            <div id="decoyShell" role="document" aria-label="Search">
+                <div id="decoyTop">
+                    <a href="#">Gmail</a>
+                    <a href="#">Images</a>
+                    <div class="apps" aria-hidden="true">
+                        <i></i><i></i><i></i> <i></i><i></i><i></i> <i></i
+                        ><i></i><i></i>
+                    </div>
+                    <div class="avatar" aria-hidden="true"></div>
+                </div>
+                <div id="decoyCenter">
+                    <!-- Vector wordmark (uses tspans for color; no external fonts) -->
+                    <svg
+                        class="wordmark"
+                        viewBox="0 0 600 200"
+                        aria-hidden="true"
+                    >
+                        <text
+                            x="50"
+                            y="120"
+                            font-size="96"
+                            font-family="Arial, Helvetica, sans-serif"
+                            font-weight="500"
+                            letter-spacing="-2"
+                        >
+                            <tspan fill="#4285f4">G</tspan>
+                            <tspan dx="0" fill="#ea4335">o</tspan>
+                            <tspan dx="0" fill="#fbbc05">o</tspan>
+                            <tspan dx="0" fill="#4285f4">g</tspan>
+                            <tspan dx="0" fill="#34a853">l</tspan>
+                            <tspan dx="0" fill="#ea4335">e</tspan>
+                        </text>
+                    </svg>
 
-    <main>
-      <section id="resources" class="grid" aria-label="Resources">
-        <div class="card">
-          <h3>Plan for safety</h3>
-          <ul>
-            <li>Create a code word with friends that means “call me now.”</li>
-            <li>Keep essentials (ID, meds, cash) ready or photographed and stored safely.</li>
-            <li>Use a safer device if possible. Consider a privacy‑focused browser.</li>
-            <li>Trust your read of the room. Your instincts are data.</li>
-          </ul>
+                    <div id="decoySearch">
+                        <!-- magnifier icon -->
+                        <svg
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <circle
+                                cx="11"
+                                cy="11"
+                                r="7"
+                                stroke="#5f6368"
+                                stroke-width="2"
+                                fill="none"
+                            />
+                            <line
+                                x1="16"
+                                y1="16"
+                                x2="22"
+                                y2="22"
+                                stroke="#5f6368"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                        <input
+                            type="text"
+                            aria-label="Search"
+                            id="decoyInput"
+                        />
+                        <div class="right">
+                            <!-- mic icon -->
+                            <svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="9"
+                                    y="4"
+                                    width="6"
+                                    height="10"
+                                    rx="3"
+                                    fill="#4285f4"
+                                />
+                                <path
+                                    d="M12 16v3"
+                                    stroke="#5f6368"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                />
+                                <path
+                                    d="M8 13a4 4 0 0 0 8 0"
+                                    stroke="#5f6368"
+                                    stroke-width="2"
+                                    fill="none"
+                                />
+                            </svg>
+                            <!-- scan icon -->
+                            <svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="4"
+                                    y="4"
+                                    width="16"
+                                    height="16"
+                                    rx="2"
+                                    stroke="#5f6368"
+                                    stroke-width="2"
+                                    fill="none"
+                                />
+                            </svg>
+                            <span class="pill">I'm Feeling Lucky</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="decoyFooter">
+                    <div class="row"><span>United States</span></div>
+                    <div class="row">
+                        <div>
+                            <a href="#">About</a>&nbsp;&nbsp;·&nbsp;
+                            <a href="#">Advertising</a>&nbsp;&nbsp;·&nbsp;
+                            <a href="#">Business</a>&nbsp;&nbsp;·&nbsp;
+                            <a href="#">How Search works</a>
+                        </div>
+                        <div>
+                            <a href="#">Privacy</a>&nbsp;&nbsp;·&nbsp;
+                            <a href="#">Terms</a>&nbsp;&nbsp;·&nbsp;
+                            <a href="#">Settings</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="card">
-          <h3>Support for specific communities</h3>
-          <ul>
-            <li>Native survivors: <a href="https://strongheartshelpline.org/" target="_blank" rel="noopener">StrongHearts</a> (call/text/chat)</li>
-            <li>Deaf/HoH survivors: <a href="https://www.thedeafhotline.org/" target="_blank" rel="noopener">The Deaf Hotline</a></li>
-            <li>Teens & young adults: <a href="https://www.loveisrespect.org/" target="_blank" rel="noopener">Love is Respect</a></li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Learn the red flags</h3>
-          <ul>
-            <li>Isolation (“It’s us vs. everyone”).</li>
-            <li>Monitoring devices or accounts without consent.</li>
-            <li>Financial control or sabotage.</li>
-            <li>Threats, intimidation, or forced sex.</li>
-          </ul>
-          <p style="color:var(--muted);margin-top:6px">Abuse is about power and control — it’s not your fault.</p>
-        </div>
-      </section>
-    </main>
-
-    <footer role="contentinfo">
-      <div class="foot-wrap">
-        <div class="footer-cta" aria-label="Hotline actions">
-          <a href="tel:1-800-799-7233"><b>Call</b><span>1.800.799.SAFE (7233)</span></a>
-          <a href="https://www.thehotline.org/" target="_blank" rel="noopener"><b>Chat</b><span>Live now — 24/7</span></a>
-          <a href="sms:88788?&body=START"><b>Text</b><span>“START” to 88788</span></a>
-        </div>
-        <p class="foot-note">Visit our privacy info page. Msg &amp; data rates may apply. Text STOP to opt out.</p>
-        <p class="foot-note">HeGotHands.org is an independent resource hub. We link to national helplines and local providers. We do not store personal data or offer legal advice.</p>
-      </div>
-    </footer>
-  </div>
-
-  <!-- PRE-RENDERED DECOY (shown instantly on Quick Exit) -->
-  <div id="decoy" hidden aria-hidden="true">
-    <div class="google-splash" role="document" aria-label="Search">
-      <h1><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></h1>
-      <div class="search"><input type="text" aria-label="Search" /></div>
-    </div>
-  </div>
-</body>
+    </body>
 </html>
