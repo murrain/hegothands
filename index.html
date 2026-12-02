@@ -312,6 +312,27 @@
                 padding: 12px 14px;
                 background: var(--surface-2);
             }
+            /* Whole-pill links: the anchor fills the li so the entire pill is clickable */
+            .card .link-list li {
+                padding: 0;
+            }
+            .card .link-list a {
+                display: block;
+                padding: 12px 14px;
+                border-radius: 12px;
+                transition:
+                    background 0.15s ease,
+                    border-color 0.15s ease;
+            }
+            .card .link-list a:hover {
+                background: var(--surface);
+            }
+            .card .link-list li:hover {
+                border-color: var(--brand);
+            }
+            .card .link-list strong {
+                color: var(--brand);
+            }
 
             .slim-card {
                 grid-column: span 12;
@@ -784,34 +805,37 @@
                     </div>
                     <div class="card">
                         <h3>Support for specific communities</h3>
-                        <ul>
+                        <ul class="link-list">
                             <li>
-                                Native survivors:
                                 <a
                                     href="https://strongheartshelpline.org/"
                                     target="_blank"
                                     rel="noopener"
-                                    >StrongHearts</a
                                 >
-                                (call/text/chat)
+                                    Native survivors:
+                                    <strong>StrongHearts</strong>
+                                    (call/text/chat)
+                                </a>
                             </li>
                             <li>
-                                Deaf/HoH survivors:
                                 <a
                                     href="https://www.thedeafhotline.org/"
                                     target="_blank"
                                     rel="noopener"
-                                    >The Deaf Hotline</a
                                 >
+                                    Deaf/HoH survivors:
+                                    <strong>The Deaf Hotline</strong>
+                                </a>
                             </li>
                             <li>
-                                Teens & young adults:
                                 <a
                                     href="https://www.loveisrespect.org/"
                                     target="_blank"
                                     rel="noopener"
-                                    >Love is Respect</a
                                 >
+                                    Teens &amp; young adults:
+                                    <strong>Love is Respect</strong>
+                                </a>
                             </li>
                         </ul>
                     </div>
