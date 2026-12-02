@@ -411,170 +411,37 @@
                 }
             }
 
-            /* =============================
-       Vector Decoy - OPTIMIZED FOR INSTANT PAINT
-       ============================= */
-            /*
-                No transform / contain / will-change on #decoy: any of those
-                makes it the containing block for the position:fixed shell,
-                and with zero height + paint containment the decoy is clipped
-                to nothing (it was invisible). It is full-viewport itself instead.
-            */
-            #decoy {
-                position: fixed;
-                inset: 0;
-                z-index: 2147483647;
-                background: #fff;
-            }
-            #decoyShell {
-                position: fixed;
-                inset: 0;
-                background: #fff;
-                color: #202124;
-                font-family: Arial, Helvetica, sans-serif;
-                display: flex;
-                flex-direction: column;
-                contain: layout style paint;
-                will-change: transform;
-                transform: translateZ(0);
-                /* Force hardware acceleration for instant visibility toggle */
-                -webkit-transform: translateZ(0);
-                -webkit-backface-visibility: hidden;
-            }
-            #decoyTop {
-                display: flex;
-                align-items: center;
-                justify-content: flex-end;
-                gap: 18px;
-                padding: 10px 16px;
-            }
-            #decoyTop a {
-                color: #1a73e8;
-                text-decoration: none;
-                font-size: 14px;
-            }
-            #decoyTop .apps {
-                width: 16px;
-                height: 16px;
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 2px;
-            }
-            #decoyTop .apps i {
-                width: 4px;
-                height: 4px;
-                background: #5f6368;
-                border-radius: 50%;
-            }
-            #decoyTop .avatar {
-                width: 28px;
-                height: 28px;
-                background: #dadce0;
-                border-radius: 50%;
-            }
-
-            #decoyCenter {
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: flex-start;
-                padding-top: 13vh;
-            }
-            /* Wordmark drawn with SVG (vector, crisp on any DPI) */
-            .wordmark {
-                width: min(560px, 80vw);
-                height: auto;
-                /* Optimize SVG rendering for speed over quality */
-                shape-rendering: optimizeSpeed;
-                text-rendering: optimizeSpeed;
-            }
-
-            /* Search bar */
-            #decoySearch {
-                display: flex;
-                align-items: center;
-                width: min(600px, 88vw);
-                background: #fff;
-                border: 1px solid #dfe1e5;
-                border-radius: 24px;
-                box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
-                padding: 8px 12px;
-                margin-top: 26px;
-            }
-            #decoySearch .icon {
-                width: 20px;
-                height: 20px;
-                margin-right: 8px;
-                opacity: 0.6;
-            }
-            #decoySearch input {
-                flex: 1;
-                border: none;
-                font-size: 18px;
-                line-height: 24px;
-                padding: 6px 8px;
-                outline: none;
-            }
-            #decoySearch .right {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-            #decoySearch .pill {
-                font-size: 12px;
-                border: 1px solid #dadce0;
-                border-radius: 16px;
-                padding: 4px 8px;
-                color: #5f6368;
-            }
-
-            #decoyFooter {
-                border-top: 1px solid #e4e4e4;
-                background: #f2f2f2;
-                color: #70757a;
-                font-size: 14px;
-            }
-            #decoyFooter .row {
-                display: flex;
-                justify-content: space-between;
-                gap: 12px;
-                padding: 12px 18px;
-                flex-wrap: wrap;
-            }
-            #decoyFooter a {
-                color: inherit;
-                text-decoration: none;
-            }
         </style>
 
         <script>
-            // Quick Exit: swap to decoy, start navigating at once, then scrub.
+            // Quick Exit: blank to Google's background, navigate at once, then scrub.
             var quickExitFired = false;
             function triggerQuickExit() {
                 if (quickExitFired) return;
                 quickExitFired = true;
 
-                // 1. Instant visual swap (synchronous; paints on the next frame
-                //    and stays on screen until Google's page commits).
+                // 1. Blank the page to Google's own background colour. A plain
+                //    screen reads as a normal page load; a fake Google that then
+                //    gets swapped for the real one reads as an interstitial.
+                //    Colours sampled from google.com (signed-out, light/dark).
                 try {
-                    document.documentElement.style.cssText =
-                        "background:#fff !important";
-                    document.body.style.cssText =
-                        "background:#fff !important;overflow:hidden !important;margin:0 !important";
+                    var bg =
+                        window.matchMedia &&
+                        window.matchMedia("(prefers-color-scheme: dark)").matches
+                            ? "#22242a"
+                            : "#fff";
                     var app = document.getElementById("mainApp");
                     if (app) app.style.cssText = "display:none !important";
-                    var decoy = document.getElementById("decoy");
-                    if (decoy) {
-                        decoy.hidden = false;
-                        decoy.style.cssText = "display:block !important";
-                        decoy.setAttribute("aria-hidden", "false");
-                    }
+                    document.documentElement.style.cssText =
+                        "background:" + bg + " !important";
+                    document.body.style.cssText =
+                        "background:" + bg + " !important;margin:0 !important";
+                    document.title = "Google";
                 } catch (_) {}
 
                 // 2. Start the navigation immediately. No rAF wait: the browser
-                //    keeps rendering this document (decoy) until the new page
-                //    is ready, so the decoy still shows during the network wait.
+                //    keeps showing this blank document until the new page
+                //    is ready, so nothing sensitive is visible during the wait.
                 //    Do NOT call window.stop() after this; it would cancel it.
                 try {
                     window.location.replace("https://www.google.com");
@@ -591,10 +458,6 @@
                     for (var i = 0; i < fields.length; i++) fields[i].value = "";
                     var forms = document.forms;
                     for (var j = 0; j < forms.length; j++) forms[j].reset();
-                } catch (_) {}
-                try {
-                    var decoyInput = document.getElementById("decoyInput");
-                    if (decoyInput) decoyInput.focus({ preventScroll: true });
                 } catch (_) {}
             }
 
@@ -869,142 +732,5 @@
             </footer>
         </div>
 
-        <!-- PRE-RENDERED DECOY (optimized for instant paint) -->
-        <div
-            id="decoy"
-            hidden
-            aria-hidden="true"
-        >
-            <div id="decoyShell" role="document" aria-label="Search">
-                <div id="decoyTop">
-                    <a href="#">Gmail</a>
-                    <a href="#">Images</a>
-                    <div class="apps" aria-hidden="true">
-                        <i></i><i></i><i></i> <i></i><i></i><i></i> <i></i
-                        ><i></i><i></i>
-                    </div>
-                    <div class="avatar" aria-hidden="true"></div>
-                </div>
-                <div id="decoyCenter">
-                    <!-- Vector wordmark (uses tspans for color; no external fonts) -->
-                    <svg
-                        class="wordmark"
-                        viewBox="0 0 600 200"
-                        aria-hidden="true"
-                    >
-                        <text
-                            x="50"
-                            y="120"
-                            font-size="96"
-                            font-family="Arial, Helvetica, sans-serif"
-                            font-weight="500"
-                            letter-spacing="-2"
-                        >
-                            <tspan fill="#4285f4">G</tspan>
-                            <tspan dx="0" fill="#ea4335">o</tspan>
-                            <tspan dx="0" fill="#fbbc05">o</tspan>
-                            <tspan dx="0" fill="#4285f4">g</tspan>
-                            <tspan dx="0" fill="#34a853">l</tspan>
-                            <tspan dx="0" fill="#ea4335">e</tspan>
-                        </text>
-                    </svg>
-
-                    <div id="decoySearch">
-                        <!-- magnifier icon -->
-                        <svg
-                            class="icon"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <circle
-                                cx="11"
-                                cy="11"
-                                r="7"
-                                stroke="#5f6368"
-                                stroke-width="2"
-                                fill="none"
-                            />
-                            <line
-                                x1="16"
-                                y1="16"
-                                x2="22"
-                                y2="22"
-                                stroke="#5f6368"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                            />
-                        </svg>
-                        <input
-                            type="text"
-                            aria-label="Search"
-                            id="decoyInput"
-                        />
-                        <div class="right">
-                            <!-- mic icon -->
-                            <svg
-                                class="icon"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <rect
-                                    x="9"
-                                    y="4"
-                                    width="6"
-                                    height="10"
-                                    rx="3"
-                                    fill="#4285f4"
-                                />
-                                <path
-                                    d="M12 16v3"
-                                    stroke="#5f6368"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                />
-                                <path
-                                    d="M8 13a4 4 0 0 0 8 0"
-                                    stroke="#5f6368"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-                            </svg>
-                            <!-- scan icon -->
-                            <svg
-                                class="icon"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <rect
-                                    x="4"
-                                    y="4"
-                                    width="16"
-                                    height="16"
-                                    rx="2"
-                                    stroke="#5f6368"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-                            </svg>
-                            <span class="pill">I'm Feeling Lucky</span>
-                        </div>
-                    </div>
-                </div>
-                <div id="decoyFooter">
-                    <div class="row"><span>United States</span></div>
-                    <div class="row">
-                        <div>
-                            <a href="#">About</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">Advertising</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">Business</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">How Search works</a>
-                        </div>
-                        <div>
-                            <a href="#">Privacy</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">Terms</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">Settings</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </body>
 </html>
