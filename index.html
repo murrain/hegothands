@@ -10,7 +10,8 @@
             name="description"
             content="Simple recipes, quick kitchen hacks, and everyday cooking inspiration."
         />
-        <link rel="icon" href="/favicon.svg" />
+        <!-- Empty data: icon prevents a /favicon.ico request (the old /favicon.svg 404'd) -->
+        <link rel="icon" href="data:," />
 
         <!-- Optional: rotate the cover title/description on real browsers (client-side only) -->
         <script>
@@ -45,20 +46,19 @@
             })();
         </script>
 
-        <!-- Warm up Google for faster Quick Exit redirect -->
-        <link rel="preconnect" href="https://www.google.com" crossorigin />
-        <link rel="dns-prefetch" href="//www.google.com" />
+        <!--
+            Warm up Google for a faster Quick Exit redirect.
+            The www.google.com preconnect has NO crossorigin attribute on purpose:
+            top-level navigations use a non-CORS connection, and a crossorigin
+            preconnect would open a socket the redirect cannot reuse.
+            www.gstatic.com serves Google's homepage subresources (some fetched
+            CORS-mode), so it gets a crossorigin preconnect.
+            Kept to two origins: browsers cap warm sockets, extras crowd them out.
+        -->
+        <link rel="preconnect" href="https://www.google.com" />
         <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+        <link rel="dns-prefetch" href="//www.google.com" />
         <link rel="dns-prefetch" href="//www.gstatic.com" />
-
-        <!-- Prefetch critical Google resources for instant load -->
-        <link rel="prefetch" href="https://www.google.com/" as="document" />
-        <link rel="preconnect" href="https://www.google.com" crossorigin />
-        <link rel="preconnect" href="https://ssl.gstatic.com" crossorigin />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="dns-prefetch" href="//ssl.gstatic.com" />
-        <link rel="dns-prefetch" href="//fonts.gstatic.com" />
-        <link rel="dns-prefetch" href="//apis.google.com" />
 
         <style>
             :root {
@@ -414,11 +414,17 @@
             /* =============================
        Vector Decoy - OPTIMIZED FOR INSTANT PAINT
        ============================= */
+            /*
+                No transform / contain / will-change on #decoy: any of those
+                makes it the containing block for the position:fixed shell,
+                and with zero height + paint containment the decoy is clipped
+                to nothing (it was invisible). It is full-viewport itself instead.
+            */
             #decoy {
-                /* Pre-composite on GPU for instant show/hide */
-                transform: translateZ(0);
-                backface-visibility: hidden;
-                perspective: 1000px;
+                position: fixed;
+                inset: 0;
+                z-index: 2147483647;
+                background: #fff;
             }
             #decoyShell {
                 position: fixed;
@@ -543,102 +549,78 @@
         </style>
 
         <script>
-            // Quick Exit: INSTANT visual transition + immediate redirect
+            // Quick Exit: swap to decoy, start navigating at once, then scrub.
+            var quickExitFired = false;
             function triggerQuickExit() {
-                // PHASE 1: INSTANT SYNCHRONOUS VISUAL CHANGE
+                if (quickExitFired) return;
+                quickExitFired = true;
+
+                // 1. Instant visual swap (synchronous; paints on the next frame
+                //    and stays on screen until Google's page commits).
                 try {
-                    var html = document.documentElement;
-                    var body = document.body;
-                    var app = document.getElementById("mainApp");
-                    var decoy = document.getElementById("decoy");
-
-                    // Critical: Set white background FIRST (synchronous, instant paint)
-                    html.style.cssText = "background:#fff !important";
-                    body.style.cssText =
+                    document.documentElement.style.cssText =
+                        "background:#fff !important";
+                    document.body.style.cssText =
                         "background:#fff !important;overflow:hidden !important;margin:0 !important";
-
-                    // Hide main app and show decoy (synchronous DOM manipulation)
-                    if (app)
-                        app.style.cssText =
-                            "display:none !important;visibility:hidden !important";
+                    var app = document.getElementById("mainApp");
+                    if (app) app.style.cssText = "display:none !important";
+                    var decoy = document.getElementById("decoy");
                     if (decoy) {
                         decoy.hidden = false;
-                        decoy.style.cssText =
-                            "display:block !important;visibility:visible !important";
+                        decoy.style.cssText = "display:block !important";
                         decoy.setAttribute("aria-hidden", "false");
                     }
-
-                    // Force a synchronous layout/paint by reading offsetHeight
-                    if (decoy) decoy.offsetHeight;
                 } catch (_) {}
 
-                // PHASE 2: STOP ONGOING NETWORK REQUESTS
+                // 2. Start the navigation immediately. No rAF wait: the browser
+                //    keeps rendering this document (decoy) until the new page
+                //    is ready, so the decoy still shows during the network wait.
+                //    Do NOT call window.stop() after this; it would cancel it.
                 try {
-                    window.stop();
-                } catch (_) {}
+                    window.location.replace("https://www.google.com");
+                } catch (_) {
+                    window.location.href = "https://www.google.com";
+                }
 
-                // PHASE 3: CLEAR SENSITIVE DATA FROM MEMORY
+                // 3. Scrub local state while the request is in flight.
                 try {
                     sessionStorage.clear();
-
-                    var forms = document.getElementsByTagName("form");
-                    for (var i = 0; i < forms.length; i++) {
-                        try {
-                            forms[i].reset();
-                        } catch (_) {}
-                    }
-
-                    var inputs = document.getElementsByTagName("input");
-                    for (var i = 0; i < inputs.length; i++) {
-                        try {
-                            inputs[i].value = "";
-                        } catch (_) {}
-                    }
-
-                    var textareas = document.getElementsByTagName("textarea");
-                    for (var i = 0; i < textareas.length; i++) {
-                        try {
-                            textareas[i].value = "";
-                        } catch (_) {}
-                    }
                 } catch (_) {}
-
-                // PHASE 4: ENSURE DECOY IS PAINTED
-                // Force multiple reflows to guarantee paint happens
                 try {
-                    if (decoy) {
-                        decoy.offsetHeight;
-                        decoy.getBoundingClientRect();
-                    }
+                    var fields = document.querySelectorAll("input, textarea");
+                    for (var i = 0; i < fields.length; i++) fields[i].value = "";
+                    var forms = document.forms;
+                    for (var j = 0; j < forms.length; j++) forms[j].reset();
                 } catch (_) {}
-
-                // PHASE 5: MAKE DECOY INTERACTIVE & REDIRECT
-                // Small delay to ensure decoy is fully painted before redirect
-                requestAnimationFrame(function () {
-                    requestAnimationFrame(function () {
-                        // Focus the search box to make it look like real Google
-                        try {
-                            var decoyInput =
-                                document.getElementById("decoyInput");
-                            if (decoyInput) {
-                                decoyInput.focus();
-                            }
-                        } catch (_) {}
-
-                        // Redirect after decoy is painted and visible
-                        window.location.replace("https://www.google.com");
-                    });
-                });
+                try {
+                    var decoyInput = document.getElementById("decoyInput");
+                    if (decoyInput) decoyInput.focus({ preventScroll: true });
+                } catch (_) {}
             }
 
-            // ESC handler - highest priority, capture phase
+            // ESC handler - capture phase; exit first, then swallow the event.
             document.addEventListener(
                 "keydown",
                 function (e) {
                     if (e.key === "Escape" || e.keyCode === 27) {
+                        triggerQuickExit();
                         e.preventDefault();
-                        e.stopPropagation();
                         e.stopImmediatePropagation();
+                    }
+                },
+                true,
+            );
+
+            // Fire on press (pointerdown), not release (click): saves the
+            // whole tap/press duration, ~80-150ms on touch screens.
+            // onclick on the button stays as the keyboard/AT fallback.
+            document.addEventListener(
+                "pointerdown",
+                function (e) {
+                    if (e.button !== 0 && e.pointerType === "mouse") return;
+                    var t = e.target;
+                    if (t && t.closest && t.closest("[data-quick-exit]")) {
+                        e.preventDefault();
                         triggerQuickExit();
                     }
                 },
@@ -667,7 +649,8 @@
             <div class="exit">
                 <a
                     class="btn"
-                    href="#"
+                    href="https://www.google.com"
+                    data-quick-exit
                     onclick="
                         triggerQuickExit();
                         return false;
@@ -891,7 +874,6 @@
             id="decoy"
             hidden
             aria-hidden="true"
-            style="will-change: contents; contain: layout style paint"
         >
             <div id="decoyShell" role="document" aria-label="Search">
                 <div id="decoyTop">
