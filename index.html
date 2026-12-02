@@ -10,7 +10,8 @@
             name="description"
             content="Simple recipes, quick kitchen hacks, and everyday cooking inspiration."
         />
-        <link rel="icon" href="/favicon.svg" />
+        <!-- Empty data: icon prevents a /favicon.ico request (the old /favicon.svg 404'd) -->
+        <link rel="icon" href="data:," />
 
         <!-- Optional: rotate the cover title/description on real browsers (client-side only) -->
         <script>
@@ -45,20 +46,19 @@
             })();
         </script>
 
-        <!-- Warm up Google for faster Quick Exit redirect -->
-        <link rel="preconnect" href="https://www.google.com" crossorigin />
-        <link rel="dns-prefetch" href="//www.google.com" />
+        <!--
+            Warm up Google for a faster Quick Exit redirect.
+            The www.google.com preconnect has NO crossorigin attribute on purpose:
+            top-level navigations use a non-CORS connection, and a crossorigin
+            preconnect would open a socket the redirect cannot reuse.
+            www.gstatic.com serves Google's homepage subresources (some fetched
+            CORS-mode), so it gets a crossorigin preconnect.
+            Kept to two origins: browsers cap warm sockets, extras crowd them out.
+        -->
+        <link rel="preconnect" href="https://www.google.com" />
         <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+        <link rel="dns-prefetch" href="//www.google.com" />
         <link rel="dns-prefetch" href="//www.gstatic.com" />
-
-        <!-- Prefetch critical Google resources for instant load -->
-        <link rel="prefetch" href="https://www.google.com/" as="document" />
-        <link rel="preconnect" href="https://www.google.com" crossorigin />
-        <link rel="preconnect" href="https://ssl.gstatic.com" crossorigin />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="dns-prefetch" href="//ssl.gstatic.com" />
-        <link rel="dns-prefetch" href="//fonts.gstatic.com" />
-        <link rel="dns-prefetch" href="//apis.google.com" />
 
         <style>
             :root {
@@ -411,234 +411,79 @@
                 }
             }
 
-            /* =============================
-       Vector Decoy - OPTIMIZED FOR INSTANT PAINT
-       ============================= */
-            #decoy {
-                /* Pre-composite on GPU for instant show/hide */
-                transform: translateZ(0);
-                backface-visibility: hidden;
-                perspective: 1000px;
-            }
-            #decoyShell {
-                position: fixed;
-                inset: 0;
-                background: #fff;
-                color: #202124;
-                font-family: Arial, Helvetica, sans-serif;
-                display: flex;
-                flex-direction: column;
-                contain: layout style paint;
-                will-change: transform;
-                transform: translateZ(0);
-                /* Force hardware acceleration for instant visibility toggle */
-                -webkit-transform: translateZ(0);
-                -webkit-backface-visibility: hidden;
-            }
-            #decoyTop {
-                display: flex;
-                align-items: center;
-                justify-content: flex-end;
-                gap: 18px;
-                padding: 10px 16px;
-            }
-            #decoyTop a {
-                color: #1a73e8;
-                text-decoration: none;
-                font-size: 14px;
-            }
-            #decoyTop .apps {
-                width: 16px;
-                height: 16px;
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 2px;
-            }
-            #decoyTop .apps i {
-                width: 4px;
-                height: 4px;
-                background: #5f6368;
-                border-radius: 50%;
-            }
-            #decoyTop .avatar {
-                width: 28px;
-                height: 28px;
-                background: #dadce0;
-                border-radius: 50%;
-            }
-
-            #decoyCenter {
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: flex-start;
-                padding-top: 13vh;
-            }
-            /* Wordmark drawn with SVG (vector, crisp on any DPI) */
-            .wordmark {
-                width: min(560px, 80vw);
-                height: auto;
-                /* Optimize SVG rendering for speed over quality */
-                shape-rendering: optimizeSpeed;
-                text-rendering: optimizeSpeed;
-            }
-
-            /* Search bar */
-            #decoySearch {
-                display: flex;
-                align-items: center;
-                width: min(600px, 88vw);
-                background: #fff;
-                border: 1px solid #dfe1e5;
-                border-radius: 24px;
-                box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
-                padding: 8px 12px;
-                margin-top: 26px;
-            }
-            #decoySearch .icon {
-                width: 20px;
-                height: 20px;
-                margin-right: 8px;
-                opacity: 0.6;
-            }
-            #decoySearch input {
-                flex: 1;
-                border: none;
-                font-size: 18px;
-                line-height: 24px;
-                padding: 6px 8px;
-                outline: none;
-            }
-            #decoySearch .right {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-            #decoySearch .pill {
-                font-size: 12px;
-                border: 1px solid #dadce0;
-                border-radius: 16px;
-                padding: 4px 8px;
-                color: #5f6368;
-            }
-
-            #decoyFooter {
-                border-top: 1px solid #e4e4e4;
-                background: #f2f2f2;
-                color: #70757a;
-                font-size: 14px;
-            }
-            #decoyFooter .row {
-                display: flex;
-                justify-content: space-between;
-                gap: 12px;
-                padding: 12px 18px;
-                flex-wrap: wrap;
-            }
-            #decoyFooter a {
-                color: inherit;
-                text-decoration: none;
-            }
         </style>
 
         <script>
-            // Quick Exit: INSTANT visual transition + immediate redirect
+            // Quick Exit: blank to Google's background, navigate at once, then scrub.
+            var quickExitFired = false;
             function triggerQuickExit() {
-                // PHASE 1: INSTANT SYNCHRONOUS VISUAL CHANGE
+                if (quickExitFired) return;
+                quickExitFired = true;
+
+                // 1. Blank the page to Google's own background colour. A plain
+                //    screen reads as a normal page load; a fake Google that then
+                //    gets swapped for the real one reads as an interstitial.
+                //    Colours sampled from google.com (signed-out, light/dark).
                 try {
-                    var html = document.documentElement;
-                    var body = document.body;
+                    var bg =
+                        window.matchMedia &&
+                        window.matchMedia("(prefers-color-scheme: dark)").matches
+                            ? "#22242a"
+                            : "#fff";
                     var app = document.getElementById("mainApp");
-                    var decoy = document.getElementById("decoy");
-
-                    // Critical: Set white background FIRST (synchronous, instant paint)
-                    html.style.cssText = "background:#fff !important";
-                    body.style.cssText =
-                        "background:#fff !important;overflow:hidden !important;margin:0 !important";
-
-                    // Hide main app and show decoy (synchronous DOM manipulation)
-                    if (app)
-                        app.style.cssText =
-                            "display:none !important;visibility:hidden !important";
-                    if (decoy) {
-                        decoy.hidden = false;
-                        decoy.style.cssText =
-                            "display:block !important;visibility:visible !important";
-                        decoy.setAttribute("aria-hidden", "false");
-                    }
-
-                    // Force a synchronous layout/paint by reading offsetHeight
-                    if (decoy) decoy.offsetHeight;
+                    if (app) app.style.cssText = "display:none !important";
+                    document.documentElement.style.cssText =
+                        "background:" + bg + " !important";
+                    document.body.style.cssText =
+                        "background:" + bg + " !important;margin:0 !important";
+                    document.title = "Google";
                 } catch (_) {}
 
-                // PHASE 2: STOP ONGOING NETWORK REQUESTS
+                // 2. Start the navigation immediately. No rAF wait: the browser
+                //    keeps showing this blank document until the new page
+                //    is ready, so nothing sensitive is visible during the wait.
+                //    Do NOT call window.stop() after this; it would cancel it.
                 try {
-                    window.stop();
-                } catch (_) {}
+                    window.location.replace("https://www.google.com");
+                } catch (_) {
+                    window.location.href = "https://www.google.com";
+                }
 
-                // PHASE 3: CLEAR SENSITIVE DATA FROM MEMORY
+                // 3. Scrub local state while the request is in flight.
                 try {
                     sessionStorage.clear();
-
-                    var forms = document.getElementsByTagName("form");
-                    for (var i = 0; i < forms.length; i++) {
-                        try {
-                            forms[i].reset();
-                        } catch (_) {}
-                    }
-
-                    var inputs = document.getElementsByTagName("input");
-                    for (var i = 0; i < inputs.length; i++) {
-                        try {
-                            inputs[i].value = "";
-                        } catch (_) {}
-                    }
-
-                    var textareas = document.getElementsByTagName("textarea");
-                    for (var i = 0; i < textareas.length; i++) {
-                        try {
-                            textareas[i].value = "";
-                        } catch (_) {}
-                    }
                 } catch (_) {}
-
-                // PHASE 4: ENSURE DECOY IS PAINTED
-                // Force multiple reflows to guarantee paint happens
                 try {
-                    if (decoy) {
-                        decoy.offsetHeight;
-                        decoy.getBoundingClientRect();
-                    }
+                    var fields = document.querySelectorAll("input, textarea");
+                    for (var i = 0; i < fields.length; i++) fields[i].value = "";
+                    var forms = document.forms;
+                    for (var j = 0; j < forms.length; j++) forms[j].reset();
                 } catch (_) {}
-
-                // PHASE 5: MAKE DECOY INTERACTIVE & REDIRECT
-                // Small delay to ensure decoy is fully painted before redirect
-                requestAnimationFrame(function () {
-                    requestAnimationFrame(function () {
-                        // Focus the search box to make it look like real Google
-                        try {
-                            var decoyInput =
-                                document.getElementById("decoyInput");
-                            if (decoyInput) {
-                                decoyInput.focus();
-                            }
-                        } catch (_) {}
-
-                        // Redirect after decoy is painted and visible
-                        window.location.replace("https://www.google.com");
-                    });
-                });
             }
 
-            // ESC handler - highest priority, capture phase
+            // ESC handler - capture phase; exit first, then swallow the event.
             document.addEventListener(
                 "keydown",
                 function (e) {
                     if (e.key === "Escape" || e.keyCode === 27) {
+                        triggerQuickExit();
                         e.preventDefault();
-                        e.stopPropagation();
                         e.stopImmediatePropagation();
+                    }
+                },
+                true,
+            );
+
+            // Fire on press (pointerdown), not release (click): saves the
+            // whole tap/press duration, ~80-150ms on touch screens.
+            // onclick on the button stays as the keyboard/AT fallback.
+            document.addEventListener(
+                "pointerdown",
+                function (e) {
+                    if (e.button !== 0 && e.pointerType === "mouse") return;
+                    var t = e.target;
+                    if (t && t.closest && t.closest("[data-quick-exit]")) {
+                        e.preventDefault();
                         triggerQuickExit();
                     }
                 },
@@ -667,7 +512,8 @@
             <div class="exit">
                 <a
                     class="btn"
-                    href="#"
+                    href="https://www.google.com"
+                    data-quick-exit
                     onclick="
                         triggerQuickExit();
                         return false;
@@ -886,143 +732,5 @@
             </footer>
         </div>
 
-        <!-- PRE-RENDERED DECOY (optimized for instant paint) -->
-        <div
-            id="decoy"
-            hidden
-            aria-hidden="true"
-            style="will-change: contents; contain: layout style paint"
-        >
-            <div id="decoyShell" role="document" aria-label="Search">
-                <div id="decoyTop">
-                    <a href="#">Gmail</a>
-                    <a href="#">Images</a>
-                    <div class="apps" aria-hidden="true">
-                        <i></i><i></i><i></i> <i></i><i></i><i></i> <i></i
-                        ><i></i><i></i>
-                    </div>
-                    <div class="avatar" aria-hidden="true"></div>
-                </div>
-                <div id="decoyCenter">
-                    <!-- Vector wordmark (uses tspans for color; no external fonts) -->
-                    <svg
-                        class="wordmark"
-                        viewBox="0 0 600 200"
-                        aria-hidden="true"
-                    >
-                        <text
-                            x="50"
-                            y="120"
-                            font-size="96"
-                            font-family="Arial, Helvetica, sans-serif"
-                            font-weight="500"
-                            letter-spacing="-2"
-                        >
-                            <tspan fill="#4285f4">G</tspan>
-                            <tspan dx="0" fill="#ea4335">o</tspan>
-                            <tspan dx="0" fill="#fbbc05">o</tspan>
-                            <tspan dx="0" fill="#4285f4">g</tspan>
-                            <tspan dx="0" fill="#34a853">l</tspan>
-                            <tspan dx="0" fill="#ea4335">e</tspan>
-                        </text>
-                    </svg>
-
-                    <div id="decoySearch">
-                        <!-- magnifier icon -->
-                        <svg
-                            class="icon"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <circle
-                                cx="11"
-                                cy="11"
-                                r="7"
-                                stroke="#5f6368"
-                                stroke-width="2"
-                                fill="none"
-                            />
-                            <line
-                                x1="16"
-                                y1="16"
-                                x2="22"
-                                y2="22"
-                                stroke="#5f6368"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                            />
-                        </svg>
-                        <input
-                            type="text"
-                            aria-label="Search"
-                            id="decoyInput"
-                        />
-                        <div class="right">
-                            <!-- mic icon -->
-                            <svg
-                                class="icon"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <rect
-                                    x="9"
-                                    y="4"
-                                    width="6"
-                                    height="10"
-                                    rx="3"
-                                    fill="#4285f4"
-                                />
-                                <path
-                                    d="M12 16v3"
-                                    stroke="#5f6368"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                />
-                                <path
-                                    d="M8 13a4 4 0 0 0 8 0"
-                                    stroke="#5f6368"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-                            </svg>
-                            <!-- scan icon -->
-                            <svg
-                                class="icon"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <rect
-                                    x="4"
-                                    y="4"
-                                    width="16"
-                                    height="16"
-                                    rx="2"
-                                    stroke="#5f6368"
-                                    stroke-width="2"
-                                    fill="none"
-                                />
-                            </svg>
-                            <span class="pill">I'm Feeling Lucky</span>
-                        </div>
-                    </div>
-                </div>
-                <div id="decoyFooter">
-                    <div class="row"><span>United States</span></div>
-                    <div class="row">
-                        <div>
-                            <a href="#">About</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">Advertising</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">Business</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">How Search works</a>
-                        </div>
-                        <div>
-                            <a href="#">Privacy</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">Terms</a>&nbsp;&nbsp;·&nbsp;
-                            <a href="#">Settings</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </body>
 </html>
